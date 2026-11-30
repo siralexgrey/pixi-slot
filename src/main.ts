@@ -1,56 +1,42 @@
-import {
-  CubeGeometry,
-  DirectionalLight,
-  Material3D,
-  Mesh3D,
-  View3D,
-} from "@pixi/3d";
-import { Application, Assets, Sprite } from "pixi.js";
+import { Application, Graphics } from "pixi.js";
 
-const app = new Application();
+async function init() {
+  const app = new Application();
+  await app.init({
+    width: 1280,
+    height: 720,
+    background: 0x0000ff,
+  });
 
-await app.init({ background: "#1099bb", resizeTo: window, antialias: true });
-document.getElementById("pixi-container")!.appendChild(app.canvas);
+  const element = document.getElementById("pixi-container");
+  element?.appendChild(app.canvas);
 
-// A View3D draws a 3D scene. autoResize makes it fill the screen.
-const view = new View3D({
-  autoResize: true,
-  // Soft light from the sky above and the ground below
-  environment: { skyColor: 0xc9d6ff, groundColor: 0x3a2f45 },
-});
+  const rect = new Graphics().rect(0, 0, 200, 200).fill(0xff0000);
+  rect.x = 540;
+  rect.y = 360;
+  const rect2 = new Graphics().rect(0, 0, 100, 100).fill(0x00ff00);
+  rect2.y = 50;
+  app.stage.addChild(rect);
+  app.stage.addChild(rect2);
 
-const cube = new Mesh3D({
-  geometry: new CubeGeometry(),
-  material: new Material3D({ baseColor: 0xe72264 }),
-});
+  app.ticker.add((ticker) => {
+    // if (rect.y >= 720) {
+    //   rect.y -= 720 + 200;
+    // }
+    // rect.rotation += ticker.deltaMS;
+    // rect.y += 5 * ticker.deltaTime;
+    // rect.y += 0.3 * ticker.deltaMS;
 
-// A directional light works like the sun: only its direction matters.
-// This one shines down on the cube from the upper left.
-const sun = new DirectionalLight({ intensity: 3 });
+    if (rect.rotation >= 2 * Math.PI) {
+      rect.rotation -= 2 * Math.PI;
+    }
+    rect.rotation += ticker.deltaMS * ((2 * Math.PI) / 2000);
 
-sun.position.set(-3, 5, 2);
-sun.lookAt(cube.position);
+    if (rect2.x >= 1280) {
+      rect2.x -= 1280 + 100;
+    }
+    rect2.x += (1280 / 4000) * ticker.deltaMS;
+  });
+}
 
-view.root.addChild(cube, sun);
-view.camera.position.set(0, 1.6, 3);
-view.camera.lookAt(cube.position);
-
-const texture = await Assets.load("assets/bunny.png");
-const bunny = new Sprite(texture);
-
-bunny.anchor.set(0.5);
-
-// Center the bunny, and keep it centered when the window resizes
-bunny.position.set(app.screen.width / 2, app.screen.height / 2);
-app.renderer.on("resize", (width, height) => {
-  bunny.position.set(width / 2, height / 2);
-});
-
-// The bunny is added after the view, so it draws in front of the cube
-app.stage.addChild(view, bunny);
-
-// deltaTime keeps the speed the same at any frame rate
-app.ticker.add((time) => {
-  cube.rotation.y += 0.01 * time.deltaTime;
-  bunny.rotation += 0.1 * time.deltaTime;
-});
+init();
