@@ -1,4 +1,8 @@
-import { Application, Graphics, Container, Text } from "pixi.js";
+import type { Container } from "pixi.js";
+import { Application, Assets } from "pixi.js";
+import { LoadingScene } from "./scenes/LoadingScene";
+import { GameScene } from "./scenes/GameScene";
+import { IntroScene } from "./scenes/IntroScene";
 
 const REEL = 5;
 const GAP = 10;
@@ -7,9 +11,17 @@ const SYMBOL_SIZE = 150;
 const SYMBOL_PADDING = 5;
 const REEL_WIDTH = SYMBOL_SIZE;
 const REEL_HEIGHT = ROW * SYMBOL_SIZE;
-const SYMBOLS = ["A", "K", "Q", "J", "7", "★"];
+const SYMBOLS = ["a", "k", "q", "j", "10", "skull"];
+
+const LOADING_WIDTH = 400;
+const LOADING_HEIGHT = 20;
 
 async function init() {
+  const symbolAssets = SYMBOLS.map((value) => {
+    return { alias: value, src: `/assets/symbols/${value}.png` };
+  });
+  let currentScene: Container | undefined;
+
   const app = new Application();
   await app.init({
     width: 1280,
@@ -20,87 +32,66 @@ async function init() {
   const element = document.getElementById("pixi-container");
   element?.appendChild(app.canvas);
 
-  // const rect = new Graphics().rect(0, 0, 200, 200).fill(0xff0000);
-  // rect.x = 540;
-  // rect.y = 360;
-  // const rect2 = new Graphics().rect(0, 0, 100, 100).fill(0x00ff00);
-  // rect2.y = 50;
-  // app.stage.addChild(rect);
-  // app.stage.addChild(rect2);
+  const loadingScene = new LoadingScene({
+    width: LOADING_WIDTH,
+    height: LOADING_HEIGHT,
+    bgColor: 0x330000,
+    fgColor: 0xff0000,
+    screenWidth: app.screen.width,
+    screenHeight: app.screen.height,
+  });
 
-  const reelArea = new Container();
-  app.stage.addChild(reelArea);
-  const reelAreaWidth = (REEL_WIDTH + GAP) * REEL - GAP;
-  reelArea.pivot.set(reelAreaWidth / 2, REEL_HEIGHT / 2);
-  reelArea.position.set(app.screen.width / 2, app.screen.height / 2);
+  const introScene = new IntroScene(
+    "PIXI-SLOT",
+    app.screen.width,
+    app.screen.height,
+  );
 
-  let rotatingSymbol: Container | undefined;
+  Assets.addBundle("symbols", symbolAssets);
+  switchScene(loadingScene);
 
-  for (let i = 0; i < REEL; i++) {
-    const reelContainer = new Container();
-    reelContainer.label = `reel-${i}`;
-    reelContainer.position.set(i * (REEL_WIDTH + GAP), 0);
-    const reel = new Graphics().rect(0, 0, REEL_WIDTH, REEL_HEIGHT).fill(0x000);
-    reelContainer.addChild(reel);
-    for (let j = 0; j < ROW; j++) {
-      const id = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
-      const symbol = createSymbol(id);
-      if (i === 2 && j === 1) {
-        rotatingSymbol = symbol;
-        rotatingSymbol.scale.set(0.9);
-      }
-      symbol.position.set(SYMBOL_SIZE / 2, j * SYMBOL_SIZE + SYMBOL_SIZE / 2);
-      reelContainer.addChild(symbol);
-    }
-    reelArea.addChild(reelContainer);
-  }
+  await Assets.loadBundle(
+    "symbols",
+    loadingScene.onProgress.bind(loadingScene),
+  );
+  switchScene(introScene);
+  SYMBOLS.forEach((id) => {
+    const texture = Assets.get(id);
+    texture.source.scaleMode = "nearest";
+  });
+  const gameScene = new GameScene({
+    reel: {
+      width: REEL_WIDTH,
+      height: REEL_HEIGHT,
+      columns: REEL,
+      rows: ROW,
+      gap: GAP,
+    },
+    screen: {
+      width: app.screen.width,
+      height: app.screen.height,
+    },
+    symbol: {
+      size: SYMBOL_SIZE,
+      padding: SYMBOL_PADDING,
+    },
+    symbolsList: SYMBOLS,
+  });
+  switchScene(gameScene, 2000);
 
   app.ticker.add((ticker) => {
-    // if (rect.y >= 720) {
-    //   rect.y -= 720 + 200;
-    // }
-    // rect.rotation += ticker.deltaMS;
-    // rect.y += 5 * ticker.deltaTime;
-    // rect.y += 0.3 * ticker.deltaMS;
-    // if (rect.rotation >= 2 * Math.PI) {
-    //   rect.rotation -= 2 * Math.PI;
-    // }
-    // rect.rotation += ticker.deltaMS * ((2 * Math.PI) / 2000);
-    // if (rect2.x >= 1280) {
-    //   rect2.x -= 1280 + 100;
-    // }
-    // rect2.x += (1280 / 4000) * ticker.deltaMS;
-
-    if (rotatingSymbol) {
-      rotatingSymbol.rotation += 0.05 * ticker.deltaTime;
-    }
+    gameScene.update(ticker);
   });
 
-  // app.ticker.remove(app.render, app);
-  // setInterval(() => app.render(), 1000);
-}
-
-function createSymbol(id: string): Container {
-  const symbol = new Container();
-  const roundRect = new Graphics()
-    .roundRect(
-      SYMBOL_PADDING,
-      SYMBOL_PADDING,
-      SYMBOL_SIZE - SYMBOL_PADDING * 2,
-      SYMBOL_SIZE - SYMBOL_PADDING * 2,
-      SYMBOL_SIZE / 4,
-    )
-    .fill(0x00ff00);
-  const text = new Text({
-    text: id,
-    style: { fontFamily: "Arial", fontSize: 32, fill: "#ffffff" },
-  });
-  text.anchor.set(0.5);
-  text.position.set(SYMBOL_SIZE / 2);
-  symbol.addChild(roundRect);
-  symbol.addChild(text);
-  symbol.pivot.set(SYMBOL_SIZE / 2);
-  return symbol;
+  function switchScene(newScene: Container, delay: number = 0) {
+    setTimeout(() => {
+      if (currentScene) {
+        app.stage.removeChild(currentScene);
+      }
+      app.stage.addChild(newScene);
+      currentScene = newScene;
+    }, delay);
+  }
 }
 
 init();
