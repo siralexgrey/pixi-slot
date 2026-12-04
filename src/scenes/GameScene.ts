@@ -3,8 +3,12 @@ import { Container } from "pixi.js";
 import type { GameSceneOptions } from "../interfaces/GameSceneOptions";
 import { Reel } from "../Reel";
 
+const MIN_SPEED = 1;
+const MAX_SPEED = 5;
+
 export class GameScene extends Container {
   private _reels: Reel[] = [];
+  private _reelSpeed = MIN_SPEED;
   constructor(options: GameSceneOptions) {
     super();
     const gameSceneWidth =
@@ -27,11 +31,22 @@ export class GameScene extends Container {
       this._reels.push(reel);
       this.addChild(reel);
     }
+
+    document.addEventListener("keydown", this.onKeyDown.bind(this));
   }
 
   update(ticker: Ticker) {
     this._reels.forEach((reel) => {
-      reel.update(ticker);
+      reel.update(ticker, this._reelSpeed);
     });
+  }
+
+  onKeyDown(e: KeyboardEvent) {
+    if (e.code === "ArrowDown") {
+      this._reelSpeed = Math.max(this._reelSpeed - 1, MIN_SPEED);
+    }
+    if (e.code === "ArrowUp") {
+      this._reelSpeed = Math.min(this._reelSpeed + 1, MAX_SPEED);
+    }
   }
 }

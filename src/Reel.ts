@@ -49,9 +49,9 @@ export class Reel extends Container {
     return symbol;
   }
 
-  update(ticker: Ticker) {
+  update(ticker: Ticker, speed: number = 1) {
     this._symbols.forEach((symbol) => {
-      symbol.position.y += ticker.deltaTime;
+      symbol.position.y += speed * ticker.deltaTime;
       if (symbol.position.y - this._rawSymbolSize / 2 >= this._options.height) {
         symbol.position.y -=
           this._symbols.length * this._options.symbolOptions.size;
