@@ -23,6 +23,11 @@ export class Reel extends Container {
     const reel = new Graphics()
       .rect(0, 0, this._options.width, this._options.height)
       .fill(this._options.bgColor);
+    const mask = new Graphics()
+      .rect(0, 0, this._options.width, this._options.height)
+      .fill(this._options.bgColor);
+    this.addChild(mask);
+    this.mask = mask;
     this.addChild(reel);
     for (let rowNumber = 0; rowNumber <= this._options.rows; rowNumber++) {
       const symbol = this._createSymbol(this._strip[rowNumber]);

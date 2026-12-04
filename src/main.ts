@@ -27,7 +27,7 @@ async function init() {
   await app.init({
     width: 1280,
     height: 720,
-    background: 0x0000ff,
+    background: 0x1b1e2b,
   });
 
   const element = document.getElementById("pixi-container");
@@ -36,8 +36,8 @@ async function init() {
   const loadingScene = new LoadingScene({
     width: LOADING_WIDTH,
     height: LOADING_HEIGHT,
-    bgColor: 0x330000,
-    fgColor: 0xff0000,
+    bgColor: 0x2b3042,
+    fgColor: 0xd4a84b,
     screenWidth: app.screen.width,
     screenHeight: app.screen.height,
   });
@@ -67,7 +67,7 @@ async function init() {
       width: REEL_WIDTH,
       height: REEL_HEIGHT,
       rows: ROW,
-      bgColor: 0x000000,
+      bgColor: 0x2b3042,
       stripLength: STRIP_LENGTH,
       symbolOptions: {
         size: SYMBOL_SIZE,
