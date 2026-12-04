@@ -4,6 +4,7 @@ import type { GameSceneOptions } from "../interfaces/GameSceneOptions";
 import { Reel } from "../Reel";
 
 export class GameScene extends Container {
+  private _reels: Reel[] = [];
   constructor(options: GameSceneOptions) {
     super();
     const gameSceneWidth =
@@ -12,12 +13,25 @@ export class GameScene extends Container {
     this.position.set(options.screen.width / 2, options.screen.height / 2);
 
     for (let i = 0; i < options.columns; i++) {
-      const reel = new Reel(options.reel);
+      const strip = [];
+      for (let j = 0; j < options.reel.stripLength; j++) {
+        const id =
+          options.reel.symbolsList[
+            Math.floor(Math.random() * options.reel.symbolsList.length)
+          ];
+        strip.push(id);
+      }
+      const reel = new Reel({ ...options.reel, strip });
       reel.label = `reel-${i}`;
       reel.position.set(i * (options.reel.width + options.gap), 0);
+      this._reels.push(reel);
       this.addChild(reel);
     }
   }
 
-  update(ticker: Ticker) {}
+  update(ticker: Ticker) {
+    this._reels.forEach((reel) => {
+      reel.update(ticker);
+    });
+  }
 }

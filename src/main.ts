@@ -12,6 +12,7 @@ const SYMBOL_PADDING = 5;
 const REEL_WIDTH = SYMBOL_SIZE;
 const REEL_HEIGHT = ROW * SYMBOL_SIZE;
 const SYMBOLS = ["a", "k", "q", "j", "10", "skull"];
+const STRIP_LENGTH = 20;
 
 const LOADING_WIDTH = 400;
 const LOADING_HEIGHT = 20;
@@ -67,6 +68,7 @@ async function init() {
       height: REEL_HEIGHT,
       rows: ROW,
       bgColor: 0x000000,
+      stripLength: STRIP_LENGTH,
       symbolOptions: {
         size: SYMBOL_SIZE,
         padding: SYMBOL_PADDING,

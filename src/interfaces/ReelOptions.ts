@@ -6,6 +6,8 @@ export interface ReelOptions {
   height: number;
   rows: number;
   bgColor: FillInput;
+  stripLength: number;
   symbolsList: string[];
   symbolOptions: SymbolOptions;
+  strip: string[];
 }
