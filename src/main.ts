@@ -60,22 +60,23 @@ async function init() {
     texture.source.scaleMode = "nearest";
   });
   const gameScene = new GameScene({
+    columns: REEL,
+    gap: GAP,
     reel: {
       width: REEL_WIDTH,
       height: REEL_HEIGHT,
-      columns: REEL,
       rows: ROW,
-      gap: GAP,
+      bgColor: 0x000000,
+      symbolOptions: {
+        size: SYMBOL_SIZE,
+        padding: SYMBOL_PADDING,
+      },
+      symbolsList: SYMBOLS,
     },
     screen: {
       width: app.screen.width,
       height: app.screen.height,
     },
-    symbol: {
-      size: SYMBOL_SIZE,
-      padding: SYMBOL_PADDING,
-    },
-    symbolsList: SYMBOLS,
   });
   switchScene(gameScene, 2000);
 
