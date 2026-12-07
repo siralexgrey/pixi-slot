@@ -3,6 +3,7 @@ import { Application, Assets } from "pixi.js";
 import { LoadingScene } from "./scenes/LoadingScene";
 import { GameScene } from "./scenes/GameScene";
 import { IntroScene } from "./scenes/IntroScene";
+import { wait } from "./utils/wait";
 
 const REEL = 5;
 const GAP = 10;
@@ -13,6 +14,17 @@ const REEL_WIDTH = SYMBOL_SIZE;
 const REEL_HEIGHT = ROW * SYMBOL_SIZE;
 const SYMBOLS = ["a", "k", "q", "j", "10", "skull"];
 const STRIP_LENGTH = 20;
+const REEL_PADDING = 20;
+
+const SPIN_BUTTON_WIDTH = 150;
+const SPIN_BUTTON_HEIGHT = 40;
+const SPIN_BUTTON_ROUND = SPIN_BUTTON_WIDTH / 4;
+const SPIN_BUTTON_BGCOLOR = 0x000000;
+const SPIN_BUTTON_FGCOLOR = 0xffffff;
+const SPIN_BUTTON_TEXT = "SPIN!";
+const SPIN_BUTTON_TEXT_ALIGN = "center";
+const SPIN_BUTTON_FONT_FAMILY = "Arial";
+const SPIN_BUTTON_FONT_SIZE = 24;
 
 const LOADING_WIDTH = 400;
 const LOADING_HEIGHT = 20;
@@ -63,6 +75,18 @@ async function init() {
   const gameScene = new GameScene({
     columns: REEL,
     gap: GAP,
+    padding: REEL_PADDING,
+    spinButton: {
+      width: SPIN_BUTTON_WIDTH,
+      height: SPIN_BUTTON_HEIGHT,
+      round: SPIN_BUTTON_ROUND,
+      text: SPIN_BUTTON_TEXT,
+      fontFamily: SPIN_BUTTON_FONT_FAMILY,
+      fontSize: SPIN_BUTTON_FONT_SIZE,
+      textAlign: SPIN_BUTTON_TEXT_ALIGN,
+      bgColor: SPIN_BUTTON_BGCOLOR,
+      fgColor: SPIN_BUTTON_FGCOLOR,
+    },
     reel: {
       width: REEL_WIDTH,
       height: REEL_HEIGHT,
@@ -86,14 +110,14 @@ async function init() {
     gameScene.update(ticker);
   });
 
-  function switchScene(newScene: Container, delay: number = 0) {
-    setTimeout(() => {
+  function switchScene(newScene: Container, delay: number = 0): Promise<void> {
+    return wait(delay).then(() => {
       if (currentScene) {
         app.stage.removeChild(currentScene);
       }
       app.stage.addChild(newScene);
       currentScene = newScene;
-    }, delay);
+    });
   }
 }
 

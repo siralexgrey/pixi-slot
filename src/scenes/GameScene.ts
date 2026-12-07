@@ -1,14 +1,17 @@
-import type { Ticker } from "pixi.js";
+import type { DestroyOptions, Ticker } from "pixi.js";
 import { Container } from "pixi.js";
 import type { GameSceneOptions } from "../interfaces/GameSceneOptions";
 import { Reel } from "../Reel";
+import { SpinButton } from "../SpinButton";
 
 const MIN_SPEED = 1;
 const MAX_SPEED = 5;
 
 export class GameScene extends Container {
   private _reels: Reel[] = [];
-  private _reelSpeed = MIN_SPEED;
+  private _reelSpeed = MAX_SPEED;
+  private _spinButton: SpinButton;
+  private _isSpinning = false;
   constructor(options: GameSceneOptions) {
     super();
     const gameSceneWidth =
@@ -32,7 +35,45 @@ export class GameScene extends Container {
       this.addChild(reel);
     }
 
-    document.addEventListener("keydown", this.onKeyDown.bind(this));
+    this._spinButton = new SpinButton(options.spinButton);
+    this._spinButton.pivot.set(
+      options.spinButton.width / 2,
+      options.spinButton.height / 2,
+    );
+    this._spinButton.position.set(
+      gameSceneWidth / 2,
+      options.reel.height + options.spinButton.height / 2 + options.padding,
+    );
+    this.addChild(this._spinButton);
+    this._spinButton.on("pointerdown", this._spin, this);
+
+    document.addEventListener("keydown", this._onKeyDown);
+  }
+
+  private _onKeyDown = (e: KeyboardEvent) => {
+    console.log(this._reelSpeed);
+    if (e.code === "ArrowDown") {
+      this._reelSpeed = Math.max(this._reelSpeed - 1, MIN_SPEED);
+    }
+    if (e.code === "ArrowUp") {
+      this._reelSpeed = Math.min(this._reelSpeed + 1, MAX_SPEED);
+    }
+  };
+
+  private _spin() {
+    if (this._isSpinning) return;
+    this._isSpinning = true;
+    this._spinButton.disable();
+    const spins = this._reels.map((reel, index) => {
+      reel.spin();
+      return reel.stop(1000 + index * 2000).then(() => {
+        console.log(reel.label);
+      });
+    });
+    Promise.all(spins).then(() => {
+      this._spinButton.enable();
+      this._isSpinning = false;
+    });
   }
 
   update(ticker: Ticker) {
@@ -41,12 +82,8 @@ export class GameScene extends Container {
     });
   }
 
-  onKeyDown(e: KeyboardEvent) {
-    if (e.code === "ArrowDown") {
-      this._reelSpeed = Math.max(this._reelSpeed - 1, MIN_SPEED);
-    }
-    if (e.code === "ArrowUp") {
-      this._reelSpeed = Math.min(this._reelSpeed + 1, MAX_SPEED);
-    }
+  destroy(options?: DestroyOptions): void {
+    super.destroy(options);
+    document.removeEventListener("keydown", this._onKeyDown);
   }
 }

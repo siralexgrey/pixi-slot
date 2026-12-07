@@ -1,6 +1,8 @@
 import type { Ticker } from "pixi.js";
 import { Assets, Container, Graphics, Sprite } from "pixi.js";
 import type { ReelOptions } from "./interfaces/ReelOptions";
+import { wait } from "./utils/wait";
+import gsap from "gsap";
 
 export class Reel extends Container {
   private _options: ReelOptions;
@@ -8,6 +10,7 @@ export class Reel extends Container {
   private _strip: string[] = [];
   private _rawSymbolSize: number;
   private _reelPosition = 0;
+  private _isSpinning = false;
 
   constructor(options: ReelOptions) {
     super();
@@ -49,7 +52,31 @@ export class Reel extends Container {
     return symbol;
   }
 
-  update(ticker: Ticker, speed: number = 1) {
+  spin() {
+    this._isSpinning = true;
+  }
+
+  stop(delay: number): Promise<void> {
+    const size = this._options.symbolOptions.size;
+    return wait(delay).then(() => {
+      this._isSpinning = false;
+      const animations = this._symbols.map((symbol) => {
+        // check to what position symbol is closer
+        const row = Math.ceil((symbol.position.y - size / 2) / size);
+        return gsap
+          .to(symbol, {
+            y: size / 2 + row * size,
+            duration: 0.5,
+            ease: "back.out",
+          })
+          .then();
+      });
+      return Promise.all(animations).then(() => {});
+    });
+  }
+
+  update(ticker: Ticker, speed: number = 5) {
+    if (!this._isSpinning) return;
     this._symbols.forEach((symbol) => {
       symbol.position.y += speed * ticker.deltaTime;
       if (symbol.position.y - this._rawSymbolSize / 2 >= this._options.height) {
