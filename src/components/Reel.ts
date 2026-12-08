@@ -1,7 +1,6 @@
 import type { Ticker } from "pixi.js";
 import { Assets, Container, Graphics, Sprite } from "pixi.js";
 import type { ReelOptions } from "../interfaces/ReelOptions";
-import { wait } from "../utils/wait";
 import gsap from "gsap";
 
 export class Reel extends Container {

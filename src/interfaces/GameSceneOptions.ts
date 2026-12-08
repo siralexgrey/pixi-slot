@@ -1,11 +1,9 @@
 import type { ButtonOptions } from "./ButtonOptions";
-import type { ReelOptions } from "./ReelOptions";
+import type { ReelSetOptions } from "./ReelSetOptions";
 
 export interface GameSceneOptions {
-  columns: number;
-  gap: number;
   padding: number;
-  reel: Omit<ReelOptions, "strip">;
+  reelSet: ReelSetOptions;
   spinButton: ButtonOptions;
   stopButton: ButtonOptions;
   screen: {

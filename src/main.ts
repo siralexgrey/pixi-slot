@@ -83,9 +83,23 @@ async function init() {
     texture.source.scaleMode = "nearest";
   });
   const gameScene = new GameScene({
-    columns: REEL,
-    gap: GAP,
     padding: REEL_PADDING,
+    reelSet: {
+      columns: REEL,
+      gap: GAP,
+      reel: {
+        width: REEL_WIDTH,
+        height: REEL_HEIGHT,
+        rows: ROW,
+        bgColor: 0x2b3042,
+        stripLength: STRIP_LENGTH,
+        symbolOptions: {
+          size: SYMBOL_SIZE,
+          padding: SYMBOL_PADDING,
+        },
+        symbolsList: SYMBOLS,
+      },
+    },
     spinButton: {
       width: SPIN_BUTTON_WIDTH,
       height: SPIN_BUTTON_HEIGHT,
@@ -107,18 +121,6 @@ async function init() {
       textAlign: STOP_BUTTON_TEXT_ALIGN,
       bgColor: STOP_BUTTON_BGCOLOR,
       fgColor: STOP_BUTTON_FGCOLOR,
-    },
-    reel: {
-      width: REEL_WIDTH,
-      height: REEL_HEIGHT,
-      rows: ROW,
-      bgColor: 0x2b3042,
-      stripLength: STRIP_LENGTH,
-      symbolOptions: {
-        size: SYMBOL_SIZE,
-        padding: SYMBOL_PADDING,
-      },
-      symbolsList: SYMBOLS,
     },
     screen: {
       width: app.screen.width,

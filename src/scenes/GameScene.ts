@@ -1,40 +1,29 @@
 import type { DestroyOptions, Ticker } from "pixi.js";
 import { Container } from "pixi.js";
 import type { GameSceneOptions } from "../interfaces/GameSceneOptions";
-import { Reel } from "../components/Reel";
 import { Button } from "../components/Button";
+import { ReelSet } from "../components/ReelSet";
 
 const MIN_SPEED = 1;
 const MAX_SPEED = 5;
 
 export class GameScene extends Container {
-  private _reels: Reel[] = [];
+  private _reelSet: ReelSet;
   private _reelSpeed = MAX_SPEED;
   private _spinButton: Button;
   private _stopButton: Button;
   private _isSpinning = false;
   constructor(options: GameSceneOptions) {
     super();
-    const gameSceneWidth =
-      (options.reel.width + options.gap) * options.columns - options.gap;
-    this.pivot.set(gameSceneWidth / 2, options.reel.height / 2);
-    this.position.set(options.screen.width / 2, options.screen.height / 2);
 
-    for (let i = 0; i < options.columns; i++) {
-      const strip = [];
-      for (let j = 0; j < options.reel.stripLength; j++) {
-        const id =
-          options.reel.symbolsList[
-            Math.floor(Math.random() * options.reel.symbolsList.length)
-          ];
-        strip.push(id);
-      }
-      const reel = new Reel({ ...options.reel, strip });
-      reel.label = `reel-${i}`;
-      reel.position.set(i * (options.reel.width + options.gap), 0);
-      this._reels.push(reel);
-      this.addChild(reel);
-    }
+    this._reelSet = new ReelSet(options.reelSet);
+    this.addChild(this._reelSet);
+
+    const gameSceneWidth = this._reelSet.containerWidth;
+    const gameSceneHeight =
+      this._reelSet.containerHeight +
+      options.padding +
+      options.spinButton.height;
 
     this._spinButton = new Button(options.spinButton);
     this._spinButton.pivot.set(
@@ -42,8 +31,10 @@ export class GameScene extends Container {
       options.spinButton.height / 2,
     );
     this._spinButton.position.set(
-      gameSceneWidth / 2,
-      options.reel.height + options.spinButton.height / 2 + options.padding,
+      this._reelSet.containerWidth / 2,
+      this._reelSet.containerHeight +
+        options.spinButton.height / 2 +
+        options.padding,
     );
     this.addChild(this._spinButton);
     this._spinButton.on("pointerdown", this._spin, this);
@@ -54,12 +45,19 @@ export class GameScene extends Container {
       options.stopButton.height / 2,
     );
     this._stopButton.position.set(
-      gameSceneWidth / 2 + options.spinButton.width + options.padding,
-      options.reel.height + options.stopButton.height / 2 + options.padding,
+      this._reelSet.containerWidth / 2 +
+        options.spinButton.width +
+        options.padding,
+      this._reelSet.containerHeight +
+        options.stopButton.height / 2 +
+        options.padding,
     );
     this._stopButton.disable();
     this.addChild(this._stopButton);
-    this._stopButton.on("pointerdown", this._stop, this);
+    this._stopButton.on("pointerdown", this._quickStop, this);
+
+    this.pivot.set(gameSceneWidth / 2, gameSceneHeight / 2);
+    this.position.set(options.screen.width / 2, options.screen.height / 2);
 
     document.addEventListener("keydown", this._onKeyDown);
   }
@@ -79,34 +77,20 @@ export class GameScene extends Container {
     this._isSpinning = true;
     this._spinButton.disable();
     this._stopButton.enable();
-    const spins = this._reels.map(async (reel, index) => {
-      reel.spin();
-      await reel.stop(1000 + index * 2000);
-      console.log(reel.label);
-    });
-    const settledSpins = await Promise.allSettled(spins);
-    settledSpins.forEach((result, index) => {
-      if (result.status === "rejected") {
-        console.error(this._reels[index].label, result.reason);
-      }
-    });
+    await this._reelSet.spin();
     this._spinButton.enable();
     this._stopButton.disable();
     this._isSpinning = false;
   }
 
-  private async _stop() {
+  private _quickStop() {
     if (!this._isSpinning) return;
     this._stopButton.disable();
-    this._reels.forEach((reel) => {
-      reel.quickStop();
-    });
+    this._reelSet.quickStop();
   }
 
   update(ticker: Ticker) {
-    this._reels.forEach((reel) => {
-      reel.update(ticker, this._reelSpeed);
-    });
+    this._reelSet.update(ticker, this._reelSpeed);
   }
 
   destroy(options?: DestroyOptions): void {
