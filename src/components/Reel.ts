@@ -10,8 +10,8 @@ export class Reel extends Container {
   private _rawSymbolSize: number;
   private _reelPosition = 0;
   private _isSpinning = false;
-  private _isQuickStop = false;
-  private _stopTweens?: gsap.core.Tween[];
+  private _timeline: gsap.core.Timeline = gsap.timeline();
+  private _stopDelaySeconds = 0;
 
   constructor(options: ReelOptions) {
     super();
@@ -55,34 +55,41 @@ export class Reel extends Container {
 
   spin() {
     this._isSpinning = true;
-    this._isQuickStop = false;
-    this._stopTweens = [];
+    this._timeline = gsap.timeline();
   }
 
   async stop(delay: number): Promise<void> {
     const size = this._options.symbolOptions.size;
-    const delayTween = gsap.delayedCall(delay / 1000, () => {});
-    this._stopTweens?.push(delayTween);
-    await delayTween;
-    this._isSpinning = false;
-    const animations = this._symbols.map((symbol) => {
-      const row = Math.ceil((symbol.position.y - size / 2) / size);
-      const tween = gsap.to(symbol, {
-        y: size / 2 + row * size,
-        duration: this._isQuickStop ? 0.3 : 0.5,
-        ease: "back.out",
-      });
-      this._stopTweens?.push(tween);
-      return tween.then();
+    this._stopDelaySeconds = delay / 1000;
+    this._timeline.call(
+      () => {
+        this._isSpinning = false;
+      },
+      [],
+      this._stopDelaySeconds,
+    );
+    this._symbols.forEach((symbol) => {
+      this._timeline.to(
+        symbol,
+        {
+          y: () => {
+            const row = Math.ceil((symbol.position.y - size / 2) / size);
+            return size / 2 + row * size;
+          },
+          duration: 0.5,
+          ease: "back.out",
+        },
+        this._stopDelaySeconds,
+      );
     });
-    await Promise.all(animations);
+    await this._timeline;
   }
 
   quickStop() {
-    this._isQuickStop = true;
-    this._stopTweens?.forEach((tween) => {
-      tween.progress(1);
-    });
+    this._timeline.timeScale(2);
+    if (this._timeline.time() < this._stopDelaySeconds) {
+      this._timeline.seek(this._stopDelaySeconds, false);
+    }
   }
 
   update(ticker: Ticker, speed: number = 5) {
