@@ -1,7 +1,7 @@
 import type { Ticker } from "pixi.js";
 import { Assets, Container, Graphics, Sprite } from "pixi.js";
-import type { ReelOptions } from "./interfaces/ReelOptions";
-import { wait } from "./utils/wait";
+import type { ReelOptions } from "../interfaces/ReelOptions";
+import { wait } from "../utils/wait";
 import gsap from "gsap";
 
 export class Reel extends Container {
@@ -11,6 +11,8 @@ export class Reel extends Container {
   private _rawSymbolSize: number;
   private _reelPosition = 0;
   private _isSpinning = false;
+  private _isQuickStop = false;
+  private _stopTweens?: gsap.core.Tween[];
 
   constructor(options: ReelOptions) {
     super();
@@ -54,24 +56,33 @@ export class Reel extends Container {
 
   spin() {
     this._isSpinning = true;
+    this._isQuickStop = false;
+    this._stopTweens = [];
   }
 
-  stop(delay: number): Promise<void> {
+  async stop(delay: number): Promise<void> {
     const size = this._options.symbolOptions.size;
-    return wait(delay).then(() => {
-      this._isSpinning = false;
-      const animations = this._symbols.map((symbol) => {
-        // check to what position symbol is closer
-        const row = Math.ceil((symbol.position.y - size / 2) / size);
-        return gsap
-          .to(symbol, {
-            y: size / 2 + row * size,
-            duration: 0.5,
-            ease: "back.out",
-          })
-          .then();
+    const delayTween = gsap.delayedCall(delay / 1000, () => {});
+    this._stopTweens?.push(delayTween);
+    await delayTween;
+    this._isSpinning = false;
+    const animations = this._symbols.map((symbol) => {
+      const row = Math.ceil((symbol.position.y - size / 2) / size);
+      const tween = gsap.to(symbol, {
+        y: size / 2 + row * size,
+        duration: this._isQuickStop ? 0.3 : 0.5,
+        ease: "back.out",
       });
-      return Promise.all(animations).then(() => {});
+      this._stopTweens?.push(tween);
+      return tween.then();
+    });
+    await Promise.all(animations);
+  }
+
+  quickStop() {
+    this._isQuickStop = true;
+    this._stopTweens?.forEach((tween) => {
+      tween.progress(1);
     });
   }
 

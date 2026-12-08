@@ -26,6 +26,16 @@ const SPIN_BUTTON_TEXT_ALIGN = "center";
 const SPIN_BUTTON_FONT_FAMILY = "Arial";
 const SPIN_BUTTON_FONT_SIZE = 24;
 
+const STOP_BUTTON_WIDTH = 150;
+const STOP_BUTTON_HEIGHT = 40;
+const STOP_BUTTON_ROUND = STOP_BUTTON_WIDTH / 4;
+const STOP_BUTTON_BGCOLOR = 0x000000;
+const STOP_BUTTON_FGCOLOR = 0xffffff;
+const STOP_BUTTON_TEXT = "STOP!";
+const STOP_BUTTON_TEXT_ALIGN = "center";
+const STOP_BUTTON_FONT_FAMILY = "Arial";
+const STOP_BUTTON_FONT_SIZE = 24;
+
 const LOADING_WIDTH = 400;
 const LOADING_HEIGHT = 20;
 
@@ -86,6 +96,17 @@ async function init() {
       textAlign: SPIN_BUTTON_TEXT_ALIGN,
       bgColor: SPIN_BUTTON_BGCOLOR,
       fgColor: SPIN_BUTTON_FGCOLOR,
+    },
+    stopButton: {
+      width: STOP_BUTTON_WIDTH,
+      height: STOP_BUTTON_HEIGHT,
+      round: STOP_BUTTON_ROUND,
+      text: STOP_BUTTON_TEXT,
+      fontFamily: STOP_BUTTON_FONT_FAMILY,
+      fontSize: STOP_BUTTON_FONT_SIZE,
+      textAlign: STOP_BUTTON_TEXT_ALIGN,
+      bgColor: STOP_BUTTON_BGCOLOR,
+      fgColor: STOP_BUTTON_FGCOLOR,
     },
     reel: {
       width: REEL_WIDTH,

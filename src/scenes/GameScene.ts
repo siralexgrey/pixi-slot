@@ -1,8 +1,8 @@
 import type { DestroyOptions, Ticker } from "pixi.js";
 import { Container } from "pixi.js";
 import type { GameSceneOptions } from "../interfaces/GameSceneOptions";
-import { Reel } from "../Reel";
-import { SpinButton } from "../SpinButton";
+import { Reel } from "../components/Reel";
+import { Button } from "../components/Button";
 
 const MIN_SPEED = 1;
 const MAX_SPEED = 5;
@@ -10,7 +10,8 @@ const MAX_SPEED = 5;
 export class GameScene extends Container {
   private _reels: Reel[] = [];
   private _reelSpeed = MAX_SPEED;
-  private _spinButton: SpinButton;
+  private _spinButton: Button;
+  private _stopButton: Button;
   private _isSpinning = false;
   constructor(options: GameSceneOptions) {
     super();
@@ -35,7 +36,7 @@ export class GameScene extends Container {
       this.addChild(reel);
     }
 
-    this._spinButton = new SpinButton(options.spinButton);
+    this._spinButton = new Button(options.spinButton);
     this._spinButton.pivot.set(
       options.spinButton.width / 2,
       options.spinButton.height / 2,
@@ -46,6 +47,19 @@ export class GameScene extends Container {
     );
     this.addChild(this._spinButton);
     this._spinButton.on("pointerdown", this._spin, this);
+
+    this._stopButton = new Button(options.stopButton);
+    this._stopButton.pivot.set(
+      options.stopButton.width / 2,
+      options.stopButton.height / 2,
+    );
+    this._stopButton.position.set(
+      gameSceneWidth / 2 + options.spinButton.width + options.padding,
+      options.reel.height + options.stopButton.height / 2 + options.padding,
+    );
+    this._stopButton.disable();
+    this.addChild(this._stopButton);
+    this._stopButton.on("pointerdown", this._stop, this);
 
     document.addEventListener("keydown", this._onKeyDown);
   }
@@ -60,19 +74,32 @@ export class GameScene extends Container {
     }
   };
 
-  private _spin() {
+  private async _spin() {
     if (this._isSpinning) return;
     this._isSpinning = true;
     this._spinButton.disable();
-    const spins = this._reels.map((reel, index) => {
+    this._stopButton.enable();
+    const spins = this._reels.map(async (reel, index) => {
       reel.spin();
-      return reel.stop(1000 + index * 2000).then(() => {
-        console.log(reel.label);
-      });
+      await reel.stop(1000 + index * 2000);
+      console.log(reel.label);
     });
-    Promise.all(spins).then(() => {
-      this._spinButton.enable();
-      this._isSpinning = false;
+    const settledSpins = await Promise.allSettled(spins);
+    settledSpins.forEach((result, index) => {
+      if (result.status === "rejected") {
+        console.error(this._reels[index].label, result.reason);
+      }
+    });
+    this._spinButton.enable();
+    this._stopButton.disable();
+    this._isSpinning = false;
+  }
+
+  private async _stop() {
+    if (!this._isSpinning) return;
+    this._stopButton.disable();
+    this._reels.forEach((reel) => {
+      reel.quickStop();
     });
   }
 

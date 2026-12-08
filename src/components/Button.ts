@@ -1,10 +1,11 @@
 import { Container, Graphics, Text } from "pixi.js";
-import type { SpinButtonOptions } from "./interfaces/SpinButtonOptions";
+import type { ButtonOptions } from "../interfaces/ButtonOptions";
 
-export class SpinButton extends Container {
-  private _bg: Graphics;
-  private _text: Text;
-  constructor(options: SpinButtonOptions) {
+export class Button extends Container {
+  protected _bg: Graphics;
+  protected _text: Text;
+
+  constructor(options: ButtonOptions) {
     super();
     this._bg = new Graphics()
       .roundRect(0, 0, options.width, options.height, options.round)

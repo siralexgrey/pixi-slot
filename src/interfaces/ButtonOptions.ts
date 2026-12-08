@@ -1,6 +1,6 @@
 import type { FillInput, TextStyleAlign } from "pixi.js";
 
-export interface SpinButtonOptions {
+export interface ButtonOptions {
   width: number;
   height: number;
   round: number;
