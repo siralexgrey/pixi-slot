@@ -13,6 +13,7 @@ const SYMBOL_PADDING = 5;
 const REEL_WIDTH = SYMBOL_SIZE;
 const REEL_HEIGHT = ROW * SYMBOL_SIZE;
 const SYMBOLS = ["a", "k", "q", "j", "10", "skull"];
+const HIGH_SYMBOLS = ["a", "skull"];
 const STRIP_LENGTH = 20;
 const REEL_PADDING = 20;
 
@@ -98,6 +99,7 @@ async function init() {
           padding: SYMBOL_PADDING,
         },
         symbolsList: SYMBOLS,
+        highSymbols: HIGH_SYMBOLS,
       },
     },
     spinButton: {

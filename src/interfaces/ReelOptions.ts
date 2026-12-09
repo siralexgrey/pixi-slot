@@ -8,6 +8,7 @@ export interface ReelOptions {
   bgColor: FillInput;
   stripLength: number;
   symbolsList: string[];
+  highSymbols: string[];
   symbolOptions: SymbolOptions;
   strip: string[];
 }

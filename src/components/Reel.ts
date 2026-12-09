@@ -12,6 +12,7 @@ export class Reel extends Container {
   private _isSpinning = false;
   private _timeline: gsap.core.Timeline = gsap.timeline();
   private _stopDelaySeconds = 0;
+  private _spinResult: string[] = [];
 
   constructor(options: ReelOptions) {
     super();
@@ -59,6 +60,9 @@ export class Reel extends Container {
   }
 
   async stop(delay: number): Promise<void> {
+    // the reel reads the strip backwards (see update), so use the result reversed
+    const landing = this._spinResult.toReversed();
+    console.log(this.label, "landing", landing);
     const size = this._options.symbolOptions.size;
     this._stopDelaySeconds = delay / 1000;
     this._timeline.call(
@@ -73,7 +77,10 @@ export class Reel extends Container {
         symbol,
         {
           y: () => {
-            const row = Math.ceil((symbol.position.y - size / 2) / size);
+            const row = Math.ceil(
+              (Math.round(symbol.position.y) - size / 2) / size,
+            );
+            console.log(this.label, symbol.position.y, row);
             return size / 2 + row * size;
           },
           duration: 0.5,
@@ -90,6 +97,10 @@ export class Reel extends Container {
     if (this._timeline.time() < this._stopDelaySeconds) {
       this._timeline.seek(this._stopDelaySeconds, false);
     }
+  }
+
+  setSpinResult(result: string[]) {
+    this._spinResult = result;
   }
 
   update(ticker: Ticker, speed: number = 5) {
