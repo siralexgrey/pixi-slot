@@ -4,6 +4,8 @@ import { LoadingScene } from "./scenes/LoadingScene";
 import { GameScene } from "./scenes/GameScene";
 import { IntroScene } from "./scenes/IntroScene";
 import { wait } from "./utils/wait";
+import type { SymbolId } from "./types/SymbolId";
+import { getGrid } from "./utils/getGrid";
 
 const REEL = 5;
 const GAP = 10;
@@ -12,8 +14,8 @@ const SYMBOL_SIZE = 150;
 const SYMBOL_PADDING = 5;
 const REEL_WIDTH = SYMBOL_SIZE;
 const REEL_HEIGHT = ROW * SYMBOL_SIZE;
-const SYMBOLS = ["a", "k", "q", "j", "10", "skull"];
-const HIGH_SYMBOLS = ["a", "skull"];
+const SYMBOLS: SymbolId[] = ["a", "k", "q", "j", "10", "skull"];
+const HIGH_SYMBOLS: SymbolId[] = ["a", "skull"];
 const STRIP_LENGTH = 20;
 const REEL_PADDING = 20;
 
@@ -147,3 +149,53 @@ async function init() {
 }
 
 init();
+
+const strips: SymbolId[][] = [
+  [
+    "10",
+    "j",
+    "10",
+    "10",
+    "q",
+    "q",
+    "skull",
+    "q",
+    "10",
+    "10",
+    "10",
+    "j",
+    "10",
+    "q",
+    "skull",
+    "q",
+    "10",
+    "j",
+    "10",
+    "j",
+  ],
+  [
+    "q",
+    "a",
+    "j",
+    "q",
+    "a",
+    "j",
+    "j",
+    "a",
+    "k",
+    "a",
+    "k",
+    "j",
+    "j",
+    "q",
+    "skull",
+    "k",
+    "j",
+    "10",
+    "10",
+    "10",
+  ],
+];
+
+console.log(getGrid(strips, [19, 19], 3));
+console.log(getGrid(strips, [18, 0], 3));
