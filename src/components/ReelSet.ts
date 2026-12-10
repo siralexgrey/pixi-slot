@@ -35,9 +35,12 @@ export class ReelSet extends Container {
 
   private _shouldAnticipate(resultReels: string[][]) {
     let shouldAnticipate = false;
+    const anticipationTriggerReels = resultReels.filter((_, index) =>
+      ANTICIPATION_TRIGGER_REELS.includes(index),
+    );
     for (let i = 0; i < this._options.reel.highSymbols.length; i++) {
       const highSymbol = this._options.reel.highSymbols[i];
-      shouldAnticipate = resultReels.every((reel) => {
+      shouldAnticipate = anticipationTriggerReels.every((reel) => {
         return reel.includes(highSymbol);
       });
       if (shouldAnticipate) break;
