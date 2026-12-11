@@ -1,8 +1,6 @@
-import type { Ticker } from "pixi.js";
 import { Container } from "pixi.js";
 import { Reel } from "./Reel";
 import type { ReelSetOptions } from "../interfaces/ReelSetOptions";
-import { getReelSetResult } from "../utils/getReelSetResult";
 import { getRandomSymbol } from "../utils/getRandomSymbol";
 import type { SymbolId } from "../types/SymbolId";
 import { evaluateSpin } from "../utils/evaluateSpin";
@@ -59,13 +57,6 @@ export class ReelSet extends Container {
       Math.floor(Math.random() * strip.length),
     );
     const reelSetResult = getGrid(this._strips, stops, this._options.reel.rows);
-    console.log(this._strips);
-    console.log(stops);
-    // const reelSetResult = getReelSetResult(
-    //   this._options.reel.symbolsList,
-    //   this._options.columns,
-    //   this._options.reel.rows,
-    // );
     console.log("model before", JSON.stringify(reelSetResult));
     const shouldAnticipate = this._shouldAnticipate(reelSetResult);
     const spins = this._reels.map(async (reel, index) => {
@@ -76,7 +67,6 @@ export class ReelSet extends Container {
       reel.setSpinResult(stops[index]);
       reel.spin();
       await reel.stop(stopTiming);
-      console.log(reel.label);
     });
     const settledSpins = await Promise.allSettled(spins);
     settledSpins.forEach((result, index) => {
@@ -99,9 +89,9 @@ export class ReelSet extends Container {
     });
   }
 
-  update(ticker: Ticker, reelSpeed: number) {
+  update() {
     this._reels.forEach((reel) => {
-      reel.update(ticker, reelSpeed);
+      reel.update();
     });
   }
 }

@@ -5,7 +5,6 @@ import { GameScene } from "./scenes/GameScene";
 import { IntroScene } from "./scenes/IntroScene";
 import { wait } from "./utils/wait";
 import type { SymbolId } from "./types/SymbolId";
-import { getGrid } from "./utils/getGrid";
 
 const REEL = 5;
 const GAP = 10;
@@ -134,7 +133,7 @@ async function init() {
   switchScene(gameScene, 2000);
 
   app.ticker.add((ticker) => {
-    gameScene.update(ticker);
+    gameScene.update();
   });
 
   function switchScene(newScene: Container, delay: number = 0): Promise<void> {
@@ -149,53 +148,3 @@ async function init() {
 }
 
 init();
-
-const strips: SymbolId[][] = [
-  [
-    "10",
-    "j",
-    "10",
-    "10",
-    "q",
-    "q",
-    "skull",
-    "q",
-    "10",
-    "10",
-    "10",
-    "j",
-    "10",
-    "q",
-    "skull",
-    "q",
-    "10",
-    "j",
-    "10",
-    "j",
-  ],
-  [
-    "q",
-    "a",
-    "j",
-    "q",
-    "a",
-    "j",
-    "j",
-    "a",
-    "k",
-    "a",
-    "k",
-    "j",
-    "j",
-    "q",
-    "skull",
-    "k",
-    "j",
-    "10",
-    "10",
-    "10",
-  ],
-];
-
-console.log(getGrid(strips, [19, 19], 3));
-console.log(getGrid(strips, [18, 0], 3));

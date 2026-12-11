@@ -1,4 +1,3 @@
-import type { Ticker } from "pixi.js";
 import { Assets, Container, Graphics, Sprite } from "pixi.js";
 import type { ReelOptions } from "../interfaces/ReelOptions";
 import gsap from "gsap";
@@ -11,10 +10,9 @@ export class Reel extends Container {
   private _strip: SymbolId[] = [];
   private _rawSymbolSize: number;
   private _reelPosition = 0;
-  private _isSpinning = false;
-  private _isStopping = false;
-  private _timeline: gsap.core.Timeline = gsap.timeline();
-  private _stopDelaySeconds = 0;
+  private _spinTween: gsap.core.Tween | null = null;
+  private _delayTween: gsap.core.Tween | null = null;
+  private _stopTween: gsap.core.Tween | null = null;
   private _spinResult: number = 0;
 
   constructor(options: ReelOptions) {
@@ -47,8 +45,6 @@ export class Reel extends Container {
       this._symbols.push(symbol);
       this.addChild(symbol);
     }
-
-    console.log(this._strip);
     this._render();
   }
 
@@ -74,66 +70,40 @@ export class Reel extends Container {
   }
 
   spin() {
-    this._isSpinning = true;
-    this._timeline = gsap.timeline();
-    console.log(this._spinResult);
+    this._spinTween = gsap.to(this, {
+      repeat: -1,
+      ease: "none",
+      duration: 1,
+      _reelPosition: this._reelPosition - this._strip.length,
+    });
   }
 
   async stop(delay: number): Promise<void> {
-    // the reel reads the strip backwards (see update), so use the result reversed
-    // const landing = this._spinResult.toReversed();
-    // console.log(this.label, "landing", landing);
-    const size = this._options.symbolOptions.size;
-    this._stopDelaySeconds = delay / 1000;
-    this._isStopping = true;
-    this._timeline.call(
-      () => {
-        this._isSpinning = false;
-      },
-      [],
-      this._stopDelaySeconds,
-    );
-    this._symbols.forEach((symbol) => {
-      this._timeline.to(
-        symbol,
-        {
-          y: () => {
-            const row = Math.ceil(
-              (Math.round(symbol.position.y) - size / 2) / size,
-            );
-            console.log(this.label, symbol.position.y, row);
-            return size / 2 + row * size;
-          },
-          duration: 0.5,
-          ease: "back.out",
-        },
-        this._stopDelaySeconds,
-      );
+    this._delayTween = gsap.delayedCall(delay / 1000, () => {});
+    await this._delayTween;
+    this._spinTween?.kill();
+    const resultPosition: number =
+      this._reelPosition -
+      (2 * this._strip.length + (this._reelPosition - this._spinResult));
+    this._stopTween = gsap.to(this, {
+      _reelPosition: resultPosition,
+      duration: 2,
+      ease: "back.out",
     });
-    await this._timeline;
+    await this._stopTween;
   }
 
   quickStop() {
-    this._timeline.timeScale(2);
-    if (this._timeline.time() < this._stopDelaySeconds) {
-      this._timeline.seek(this._stopDelaySeconds, false);
-    }
+    this._spinTween?.kill();
+    this._delayTween?.progress(1);
+    this._stopTween?.timeScale(2);
   }
 
   setSpinResult(stop: number) {
     this._spinResult = stop;
   }
 
-  update(ticker: Ticker, speed: number = 5) {
-    if (!this._isSpinning) return;
-    this._symbols.forEach((symbol) => {
-      symbol.position.y += speed * ticker.deltaTime;
-      if (symbol.position.y - this._rawSymbolSize / 2 >= this._options.height) {
-        symbol.position.y -=
-          this._symbols.length * this._options.symbolOptions.size;
-        this._reelPosition = mod(this._reelPosition - 1, this._strip.length);
-        symbol.texture = Assets.get(this._strip[this._reelPosition]);
-      }
-    });
+  update() {
+    this._render();
   }
 }
