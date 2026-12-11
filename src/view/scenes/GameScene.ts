@@ -2,16 +2,17 @@ import { Container } from "pixi.js";
 import type { GameSceneOptions } from "../interfaces/GameSceneOptions";
 import { Button } from "../components/Button";
 import { ReelSet } from "../components/ReelSet";
+import type { GameModel } from "../../model/GameModel";
 
 export class GameScene extends Container {
   private _reelSet: ReelSet;
   private _spinButton: Button;
   private _stopButton: Button;
   private _isSpinning = false;
-  constructor(options: GameSceneOptions) {
+  constructor(options: GameSceneOptions, model: GameModel) {
     super();
 
-    this._reelSet = new ReelSet(options.reelSet);
+    this._reelSet = new ReelSet(options.reelSet, model);
     this.addChild(this._reelSet);
 
     const gameSceneWidth = this._reelSet.containerWidth;

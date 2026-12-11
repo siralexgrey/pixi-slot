@@ -1,13 +1,13 @@
 import { Assets, Container, Graphics, Sprite } from "pixi.js";
 import type { ReelOptions } from "../interfaces/ReelOptions";
 import gsap from "gsap";
-import type { SymbolId } from "../types/SymbolId";
-import { mod } from "../utils/mod";
+import type { SymbolId } from "../../model/types/SymbolId";
+import { mod } from "../../model/utils/mod";
 
 export class Reel extends Container {
   private _options: ReelOptions;
   private _symbols: Sprite[] = [];
-  private _strip: SymbolId[] = [];
+  private _strip: readonly SymbolId[] = [];
   private _rawSymbolSize: number;
   private _reelPosition = 0;
   private _spinTween: gsap.core.Tween | null = null;

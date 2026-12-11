@@ -1,7 +1,7 @@
-import type { SpinResult } from "../types/SpinResult";
-import type { SymbolId } from "../types/SymbolId";
+import type { SpinEvaluation } from "./types/SpinEvaluation";
+import type { SymbolId } from "./types/SymbolId";
 
-export function evaluateSpin(grid: SymbolId[][]): SpinResult {
+export function evaluateSpin(grid: SymbolId[][]): SpinEvaluation {
   const midlane = grid.map((column) => column[1]);
   const allEqual = midlane.every((symbol) => symbol === midlane[0]);
   return allEqual

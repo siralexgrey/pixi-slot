@@ -1,32 +1,27 @@
 import { Container } from "pixi.js";
 import { Reel } from "./Reel";
 import type { ReelSetOptions } from "../interfaces/ReelSetOptions";
-import { getRandomSymbol } from "../utils/getRandomSymbol";
-import type { SymbolId } from "../types/SymbolId";
-import { evaluateSpin } from "../utils/evaluateSpin";
-import { isWin } from "../types/SpinResult";
-import { getGrid } from "../utils/getGrid";
-
-const ANTICIPATION_TRIGGER_REELS = [0, 1];
-const ANTICIPATION_REELS = [3, 4];
+import type { SymbolId } from "../../model/types/SymbolId";
+import { evaluateSpin } from "../../model/evaluateSpin";
+import { isWin } from "../../model/types/SpinEvaluation";
+import {
+  ANTICIPATION_REELS,
+  ANTICIPATION_TRIGGER_REELS,
+} from "../../config/game";
+import type { GameModel } from "../../model/GameModel";
 
 export class ReelSet extends Container {
   private _reels: Reel[] = [];
-  private _strips: SymbolId[][] = [];
   private _options: ReelSetOptions;
+  private _model: GameModel;
   readonly containerWidth: number = 0;
   readonly containerHeight: number = 0;
-  constructor(options: ReelSetOptions) {
+  constructor(options: ReelSetOptions, model: GameModel) {
     super();
     this._options = options;
+    this._model = model;
     for (let i = 0; i < options.columns; i++) {
-      const strip: SymbolId[] = [];
-      for (let j = 0; j < options.reel.stripLength; j++) {
-        const id = getRandomSymbol(options.reel.symbolsList);
-        strip.push(id);
-      }
-      this._strips.push(strip);
-      const reel = new Reel({ ...options.reel, strip });
+      const reel = new Reel({ ...options.reel, strip: this._model.strips[i] });
       reel.label = `reel-${i}`;
       reel.position.set(i * (options.reel.width + options.gap), 0);
       this._reels.push(reel);
@@ -53,12 +48,9 @@ export class ReelSet extends Container {
   }
 
   async spin() {
-    const stops = this._strips.map((strip) =>
-      Math.floor(Math.random() * strip.length),
-    );
-    const reelSetResult = getGrid(this._strips, stops, this._options.reel.rows);
-    console.log("model before", JSON.stringify(reelSetResult));
-    const shouldAnticipate = this._shouldAnticipate(reelSetResult);
+    const { stops, grid } = this._model.spin();
+    console.log("model before", JSON.stringify(grid));
+    const shouldAnticipate = this._shouldAnticipate(grid);
     const spins = this._reels.map(async (reel, index) => {
       let stopTiming = 1000 + index * 2000;
       if (ANTICIPATION_REELS.includes(index) && shouldAnticipate) {
@@ -74,8 +66,8 @@ export class ReelSet extends Container {
         console.error(this._reels[index].label, result.reason);
       }
     });
-    console.log(reelSetResult);
-    const result = evaluateSpin(reelSetResult);
+    console.log(grid);
+    const result = evaluateSpin(grid);
     if (isWin(result)) {
       console.log(result.symbol, result.payout);
     } else {

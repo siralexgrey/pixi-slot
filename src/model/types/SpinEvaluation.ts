@@ -10,8 +10,8 @@ export type NoWin = {
   kind: "noWin";
 };
 
-export type SpinResult = Win | NoWin;
+export type SpinEvaluation = Win | NoWin;
 
-export function isWin(result: SpinResult): result is Win {
+export function isWin(result: SpinEvaluation): result is Win {
   return result.kind === "win";
 }
